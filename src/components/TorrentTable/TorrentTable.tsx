@@ -186,6 +186,7 @@ export const TorrentTable: Component<{
 
   const onHeaderContextMenu = (e: MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation(); // Avoid triggering the torrent context menu wrapped by ContextMenu
     setHeaderMenuPos({ x: e.clientX, y: e.clientY });
     setShowHeaderMenu(true);
   };
