@@ -199,7 +199,7 @@ export const HistoryModal: Component = () => {
         const labels = `"${r.labels.join(',')}"`;
         csvContent += `${name},${r.hash_string},${r.total_size},${labels},${formatTimestamp(
           r.added_date
-        )},${formatTimestamp(r.deleted_date)},${r.upload_ratio.toFixed(2)},${r.downloaded_ever},${
+        )},${formatTimestamp(r.deleted_date)},${r.upload_ratio?.toFixed(2) ?? ''},${r.downloaded_ever},${
           r.uploaded_ever
         }\n`;
       }

@@ -414,11 +414,21 @@ export const FIELD_MAP: Record<string, string> = {
 // ---------------------------------------------------------------------------
 
 const SNAKE_TO_CAMEL_MAP: Record<string, string> = {};
+const LEGACY_TORRENT_GET_FIELDS = new Map<string, string>([
+  ['file_count', 'file-count'],
+  ['peer_limit', 'peer-limit'],
+  ['primary_mime_type', 'primary-mime-type'],
+]);
 for (const [legacyKey, snakeKey] of Object.entries(FIELD_MAP)) {
   if (legacyKey.includes('-')) {
     SNAKE_TO_CAMEL_MAP[snakeKey] = legacyKey;
-  } else if (!(snakeKey in SNAKE_TO_CAMEL_MAP)) {
-    SNAKE_TO_CAMEL_MAP[snakeKey] = legacyKey;
+  } else {
+    if (!(snakeKey in SNAKE_TO_CAMEL_MAP)) {
+      SNAKE_TO_CAMEL_MAP[snakeKey] = legacyKey;
+    }
+    if (!LEGACY_TORRENT_GET_FIELDS.has(snakeKey)) {
+      LEGACY_TORRENT_GET_FIELDS.set(snakeKey, legacyKey);
+    }
   }
 }
 
@@ -499,8 +509,17 @@ export async function legacyRpcCall<T = any>(
   // Map method name to legacy hyphenated format
   const legacyMethod = LEGACY_METHOD_MAP[method] || method;
 
-  // Convert snake_case params to camelCase for legacy protocol
+  // Legacy getters use field names as array values as well as object keys.
   const legacyParams = params ? convertRequestFromSnakeCase(params) : {};
+  if (Array.isArray(params?.fields)) {
+    if (legacyMethod === 'torrent-get') {
+      legacyParams.fields = params.fields.map(field => LEGACY_TORRENT_GET_FIELDS.get(field) ?? field);
+    } else if (legacyMethod === 'session-get') {
+      legacyParams.fields = params.fields.map(field => Object.hasOwn(SNAKE_TO_CAMEL_MAP, field)
+        ? SNAKE_TO_CAMEL_MAP[field]
+        : field);
+    }
+  }
 
   const payload: Record<string, any> = {
     method: legacyMethod,

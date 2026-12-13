@@ -59,8 +59,8 @@ export function formatPercent(value: number): string {
   return (value * 100).toFixed(2) + '%';
 }
 
-export function formatRatio(ratio: number): string {
-  if (ratio === -2) return t('common.none') || 'N/A';
+export function formatRatio(ratio: number | null | undefined): string {
+  if (typeof ratio !== 'number' || !Number.isFinite(ratio) || ratio === -2) return t('common.none') || 'N/A';
   if (ratio === -1) return '∞';
   if (ratio < 0) return t('common.none');
   return ratio.toFixed(2);
